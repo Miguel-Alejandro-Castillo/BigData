@@ -41,14 +41,13 @@ viajesDestino = viajesDestinos.aggregateByKey(
 top3Destinos = viajesDestino.top(3, key=lambda x: x[1])
 #top3Destinos = viajesDestino.takeOrdered(3, key=lambda x: -x[1])
 
-# Formateamos el top 3 de destinos para que sea más legible, usando tabulador como separador
-top3Destinos = sc.parallelize(top3Destinos).map(lambda x: f"{x[0]}\t{x[1]}")
-
+# Guardamos el resultado directamente con Python
 output = dirOutput + "top3_destinos"
-if os.path.exists(output):
-    shutil.rmtree(output)
 
-# Guardamos el resultado en un solo archivo de salida
-top3Destinos.coalesce(1).saveAsTextFile(output)
+os.makedirs(output, exist_ok=True)
+
+with open(output + "/resultado.txt", "w", encoding="utf-8") as archivo:
+    for destino, cantidad in top3Destinos:
+        archivo.write(f"{destino}\t{cantidad}\n")
 
 sc.stop()
